@@ -1,0 +1,26 @@
+{% with name=request.resolver_match.url_name %}
+<ul class="nav nav-pills flex-column mb-auto gap-1 sidebar-nav">
+    <li><a href="{% url 'dashboard' %}" class="nav-link {% if name == 'dashboard' %}active{% endif %}"><i class="bi bi-speedometer2 me-2"></i>Panel</a></li>
+    <li><a href="{% url 'elevator_list' %}" class="nav-link {% if 'elevator' in name %}active{% endif %}"><i class="bi bi-buildings me-2"></i>Asansörler</a></li>
+    <li><a href="{% url 'fault_list' %}" class="nav-link {% if 'fault' in name %}active{% endif %}"><i class="bi bi-exclamation-triangle me-2"></i>Arızalar</a></li>
+    <li><a href="{% url 'maintenance_list' %}" class="nav-link {% if 'maintenance' in name %}active{% endif %}"><i class="bi bi-tools me-2"></i>Bakımlar</a></li>
+</ul>
+{% endwith %}
+
+<hr class="text-secondary">
+
+{% if request.user.is_authenticated %}
+    <div class="px-3 mb-2 text-secondary small">
+        <i class="bi bi-person-circle me-1"></i>{{ request.user.username }}
+        {% if request.user.is_superuser %}<span class="badge bg-warning text-dark ms-1">Süper</span>{% endif %}
+    </div>
+    <form method="post" action="{% url 'logout' %}" class="px-3 mb-2">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-light w-100">Çıkış Yap</button>
+    </form>
+{% else %}
+    <a href="{% url 'login' %}" class="nav-link sidebar-nav-link"><i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap</a>
+{% endif %}
+
+<hr class="text-secondary">
+<a href="/admin/" class="nav-link text-secondary small px-3"><i class="bi bi-shield-lock me-2"></i>Admin Paneli</a>

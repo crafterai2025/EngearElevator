@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3 fs-4 fs-md-3">{{ title }}</h3>
+<div class="card mx-auto" style="max-width: 800px; width: 100%;"><div class="card-body">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>{% endif %}
+
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+
+                {% if field.name == 'description' %}
+                    <button type="button"
+                            class="btn btn-outline-success btn-sm mt-2 w-100 w-sm-auto"
+                            onclick="openAiModal()">
+                        <i class="bi bi-stars"></i> AI Öneri Al
+                    </button>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+            <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Kaydet</button>
+            <a href="{% url 'fault_list' %}" class="btn btn-outline-secondary">İptal</a>
+        </div>
+    </form>
+</div></div>
+
+<!-- AI Öneri Modal -->
+<div class="modal fade" id="aiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-success-subtle">
+                <h5 class="modal-title fs-6 fs-md-5"><i class="bi bi-stars text-success"></i> AI Öneri</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body" id="aiModalBody">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-success" role="status"></div>
+                    <p class="mt-2 text-muted">Geçmiş kayıtlar taranıyor...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openAiModal() {
+    const description = document.getElementById('id_description').value.trim();
+    const modalBody = document.getElementById('aiModalBody');
+
+    if (description.length < 5) {
+        modalBody.innerHTML = '<div class="alert alert-warning mb-0">' +
+            'Öneri için lütfen önce arıza tanımını yazın (en az 5 karakter).</div>';
+        new bootstrap.Modal(document.getElementById('aiModal')).show();
+        return;
+    }
+
+    // Yükleniyor göstergesi
+    modalBody.innerHTML = '<div class="text-center py-4">' +
+        '<div class="spinner-border text-success" role="status"></div>' +
+        '<p class="mt-2 text-muted">Geçmiş kayıtlar taranıyor...</p></div>';
+
+    new bootstrap.Modal(document.getElementById('aiModal')).show();
+
+    // Fetch ile istek
+    fetch("{% url 'fault_ai_suggest' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': getCookie('csrftoken'),
+        },
+        body: 'description=' + encodeURIComponent(description),
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.text();
+    })
+    .then(html => {
+        modalBody.innerHTML = html;
+    })
+    .catch(err => {
+        modalBody.innerHTML = '<div class="alert alert-danger mb-0">' +
+            'Bir hata oluştu: ' + err.message + '</div>';
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

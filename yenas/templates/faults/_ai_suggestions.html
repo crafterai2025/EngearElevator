@@ -1,0 +1,17 @@
+{% if suggestions %}
+<div class="suggestion-card card"><div class="card-body py-3">
+    <h6 class="mb-2"><i class="bi bi-lightbulb text-success"></i> Benzer Geçmiş Çözümler</h6>
+    {% for s in suggestions %}
+        <div class="border-top pt-2 mt-2">
+            <small class="text-muted d-block text-break"><strong>Arıza:</strong> {{ s.description|truncatechars:110 }}</small>
+            <p class="mb-1 small text-break"><strong>Çözüm:</strong> {{ s.solution }}</p>
+            <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">Benzerlik %{{ s.similarity }}</span>
+        </div>
+    {% endfor %}
+    <small class="text-muted d-block mt-2">💡 Bu öneriler geçmiş kayıtlarınızdan otomatik üretilmiştir.</small>
+</div></div>
+{% else %}
+<div class="alert alert-info py-2 mb-0">
+    <i class="bi bi-info-circle"></i> Benzer bir geçmiş kayıt bulunamadı. Çözümü siz yazıp kaydederek sistemi eğitin!
+</div>
+{% endif %}

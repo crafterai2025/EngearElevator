@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3">
+    <h3 class="mb-0 fs-4 fs-md-3">⚠️ Arızalar</h3>
+    <a href="{% url 'fault_create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> Yeni Arıza
+    </a>
+</div>
+
+<div class="btn-group mb-3 w-100 w-sm-auto" role="group">
+    <a href="{% url 'fault_list' %}" class="btn btn-sm btn-outline-secondary {% if not status %}active{% endif %}">Tümü</a>
+    <a href="?status=open" class="btn btn-sm btn-outline-danger {% if status == 'open' %}active{% endif %}">Açık</a>
+    <a href="?status=closed" class="btn btn-sm btn-outline-success {% if status == 'closed' %}active{% endif %}">Çözüldü</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Asansör</th>
+                    <th class="d-none d-md-table-cell">Tanım</th>
+                    <th class="d-none d-lg-table-cell">Çözüm</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in faults %}
+                <tr>
+                    <td class="text-muted small text-nowrap">{{ f.reported_at|date:"d.m.Y H:i" }}</td>
+                    <td><a href="{% url 'elevator_detail' f.elevator.pk %}" class="text-decoration-none">{{ f.elevator.registration_no }}</a></td>
+                    <td class="d-none d-md-table-cell">{{ f.description|truncatechars:50 }}</td>
+                    <td class="text-muted small d-none d-lg-table-cell">{{ f.solution|default:"—"|truncatechars:50 }}</td>
+                    <td>
+                        {% if f.is_resolved %}<span class="badge bg-success">Çözüldü</span>
+                        {% else %}<span class="badge bg-danger">Açık</span>{% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'fault_update' f.pk %}" class="btn btn-sm btn-outline-secondary" title="Düzenle">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        {% if request.user.is_superuser %}
+                            <a href="{% url 'fault_delete' f.pk %}" class="btn btn-sm btn-outline-danger" title="Sil">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">Kayıt yok.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

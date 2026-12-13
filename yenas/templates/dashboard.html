@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Panel · Asansör Takip{% endblock %}
+{% block content %}
+<h3 class="mb-4 fs-4 fs-md-3">📊 Genel Durum</h3>
+
+<div class="row g-2 g-md-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 h-100" style="border-color:#3b82f6;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small">Toplam Asansör</div>
+                    <div class="fs-3 fw-bold">{{ total_elevators }}</div>
+                </div>
+                <i class="bi bi-buildings icon text-primary"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 h-100" style="border-color:#ef4444;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small">Açık Arıza</div>
+                    <div class="fs-3 fw-bold text-danger">{{ open_faults }}</div>
+                </div>
+                <i class="bi bi-exclamation-triangle icon text-danger"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 h-100" style="border-color:#10b981;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small">Toplam Arıza Kaydı</div>
+                    <div class="fs-3 fw-bold">{{ total_faults }}</div>
+                </div>
+                <i class="bi bi-clipboard-check icon text-success"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-2 g-md-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="card-title mb-3"><i class="bi bi-clock-history"></i> Son Arızalar</h6>
+                {% if recent_faults %}
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Asansör</th><th>Tanım</th><th>Durum</th></tr></thead>
+                            <tbody>
+                                {% for f in recent_faults %}
+                                <tr>
+                                    <td><a href="{% url 'elevator_detail' f.elevator.pk %}">{{ f.elevator.registration_no }}</a></td>
+                                    <td>{{ f.description|truncatechars:40 }}</td>
+                                    <td>
+                                        {% if f.is_resolved %}<span class="badge bg-success">Çözüldü</span>
+                                        {% else %}<span class="badge bg-danger">Açık</span>{% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}<p class="text-muted mb-0">Henüz arıza kaydı yok.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="card-title mb-3"><i class="bi bi-tools"></i> Son Bakımlar</h6>
+                {% if recent_maintenance %}
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Asansör</th><th>Tarih</th><th>Not</th></tr></thead>
+                            <tbody>
+                                {% for m in recent_maintenance %}
+                                <tr>
+                                    <td>{{ m.elevator.registration_no }}</td>
+                                    <td>{{ m.date|date:"d.m.Y" }}</td>
+                                    <td>{{ m.notes|truncatechars:40 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}<p class="text-muted mb-0">Henüz bakım kaydı yok.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

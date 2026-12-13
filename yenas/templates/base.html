@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Asansör Takip{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <style>
+        body { background: #f4f6f9; font-size: 15px; }
+
+        /* ---- Masaüstü: Sabit Sidebar ---- */
+        .sidebar-desktop {
+            width: 240px;
+            min-height: 100vh;
+            background: #1f2937;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        /* ---- Mobil: Offcanvas Sidebar ---- */
+        .offcanvas-sidebar {
+            background: #1f2937;
+            color: #fff;
+            width: 260px;
+        }
+
+        /* Ortak sidebar stilleri */
+        .sidebar-nav .nav-link {
+            color: #cbd5e1;
+            border-radius: 8px;
+            margin: 3px 8px;
+            padding: .55rem .9rem;
+        }
+        .sidebar-nav .nav-link:hover { background: #374151; color: #fff; }
+        .sidebar-nav .nav-link.active { background: #10b981; color: #fff; font-weight: 600; }
+        .sidebar-brand {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: .5rem .75rem;
+        }
+
+        /* ---- İçerik Alanı ---- */
+        .content {
+            padding: 28px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        /* ---- Kartlar ---- */
+        .card { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .stat-card { border-left: 4px solid; }
+        .stat-card .icon { font-size: 2.2rem; opacity: .85; }
+
+        /* ---- Tablolar ---- */
+        .table { vertical-align: middle; }
+        .table thead th {
+            background: #f9fafb;
+            font-size: .82rem;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            color: #6b7280;
+            white-space: nowrap;
+        }
+
+        .suggestion-card { border-left: 4px solid #10b981; background: #f0fdf4; }
+
+        /* ---- Mobil İyileştirmeler ---- */
+        @media (max-width: 991.98px) {
+            .content { padding: 16px; }
+            h3 { font-size: 1.35rem; }
+            .stat-card .icon { font-size: 1.6rem; }
+            .fs-3 { font-size: 1.5rem !important; }
+        }
+
+        @media (max-width: 575.98px) {
+            .content { padding: 12px; }
+            .card-body { padding: 1rem; }
+            .btn { font-size: .9rem; }
+        }
+
+        .table-responsive { -webkit-overflow-scrolling: touch; }
+
+        /* Mobil navbar gölgesi */
+        .navbar.sticky-top { box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+    </style>
+</head>
+<body>
+
+<!-- Mobil Üst Bar (sadece mobilde görünür) -->
+<nav class="navbar navbar-dark bg-dark d-lg-none sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <i class="bi bi-elevator me-2"></i> Asansör Takip
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</nav>
+
+<div class="d-flex">
+    <!-- Masaüstü Sidebar -->
+    <aside class="sidebar-desktop d-none d-lg-flex flex-column p-3">
+        <a href="/" class="sidebar-brand mb-2">
+            <i class="bi bi-elevator me-2 fs-4"></i> Asansör Takip
+        </a>
+        <hr class="text-secondary">
+        {% include "sidebar_nav.html" %}
+    </aside>
+
+    <!-- Mobil Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start offcanvas-sidebar" tabindex="-1" id="mobileSidebar">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title text-white"><i class="bi bi-elevator me-2"></i> Asansör Takip</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            {% include "sidebar_nav.html" %}
+        </div>
+    </div>
+
+    <!-- Ana İçerik -->
+    <main class="content">
+        {% if messages %}
+            {% for m in messages %}
+                <div class="alert alert-{{ m.tags }} alert-dismissible fade show py-2">
+                    {{ m }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Mobil menüde bir linke tıklanınca offcanvas'ı kapat
+    document.addEventListener('DOMContentLoaded', function () {
+        const offcanvasEl = document.getElementById('mobileSidebar');
+        if (!offcanvasEl) return;
+        offcanvasEl.querySelectorAll('a.nav-link, a.sidebar-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                const oc = bootstrap.Offcanvas.getInstance(offcanvasEl);
+                if (oc) oc.hide();
+            });
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3">
+    <h3 class="mb-0 fs-4 fs-md-3">🛠️ Bakımlar</h3>
+    <a href="{% url 'maintenance_create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> Yeni Bakım
+    </a>
+</div>
+
+<div class="card"><div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Asansör</th>
+                <th class="d-none d-md-table-cell">Notlar</th>
+                <th class="d-none d-lg-table-cell">Teknisyen</th>
+                <th class="text-end">İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for m in records %}
+            <tr>
+                <td class="text-nowrap">{{ m.date|date:"d.m.Y" }}</td>
+                <td>{{ m.elevator.registration_no }}</td>
+                <td class="d-none d-md-table-cell">{{ m.notes|truncatechars:60 }}</td>
+                <td class="d-none d-lg-table-cell">{{ m.technician|default:"—" }}</td>
+                <td class="text-end text-nowrap">
+                    <a href="{% url 'maintenance_update' m.pk %}" class="btn btn-sm btn-outline-secondary" title="Düzenle">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    {% if request.user.is_superuser %}
+                        <a href="{% url 'maintenance_delete' m.pk %}" class="btn btn-sm btn-outline-danger" title="Sil">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">Kayıt yok.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div></div>
+{% endblock %}

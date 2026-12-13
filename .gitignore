@@ -1,0 +1,18 @@
+# Sanal ortam
+.venv/
+venv/
+env/
+
+# Python önbellek dosyaları
+__pycache__/
+*.pyc
+
+# Yerel veritabanı (sunucuda yeniden oluşturulacak)
+db.sqlite3
+
+# Çevre değişkenleri (şifreler vb.)
+.env
+
+# IDE ayarları
+.vscode/
+.idea/
