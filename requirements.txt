@@ -1,6 +1,7 @@
 asgiref==3.13.0
 Django==5.2.20
 joblib==1.6.0
+narwhals==2.30.0
 numpy==2.4.6
 scikit-learn==1.9.1
 scipy==1.17.1
